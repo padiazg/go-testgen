@@ -124,7 +124,7 @@ func Load(pkgPattern, funcSpec string) (*FuncInfo, error) {
 
 	pkg := pkgs[0]
 	if len(pkg.Errors) > 0 {
-		return nil, fmt.Errorf("package error: %v", pkg.Errors[0])
+		return nil, tooNewVersionHint(fmt.Errorf("package error: %v", pkg.Errors[0]))
 	}
 
 	if len(pkg.GoFiles) == 0 {

@@ -5,10 +5,11 @@ All notable changes to go-testgen will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v0.2.2 - [unreleased]
+## v0.2.2 - 2026-12-16
 
 ### Fixed
 
+- `gen`/`inspect`: clearer error when the target package requires a newer Go version than the binary was built with, including the rebuild command (fixes #26)
 - `gen`: factory function parameters are now exposed as table fields (e.g. `tt.path`, `tt.exclude`) so each test case can configure them independently, instead of using inline placeholder values
 - `gen`: methods on basic-type receivers (e.g. `type Level int`) are initialized with `Type(0)` instead of the invalid `Type{}`
 - `gen`: `placeholderValue` now returns numeric zero (`0`) for `float64`, `uint`, `byte`, `rune`, and `uintptr` instead of `nil`
@@ -17,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Analyzer: expands multi-name result fields (`line, col int`) into separate `ResultInfo` entries, fixing incorrect capture variables for functions like `(line, col int)`
 - Analyzer: renders full function-signature types for func params/results (e.g. `func(dir string) bool` instead of `func()`)
 - Analyzer: adds `Receiver.Kind` field (`"basic"`, `"struct"`, or `""`) to identify receiver type category
+
+### Changed
+
+- Release binaries are now built with Go 1.27, so they can analyze projects that declare Go 1.27 in their `go.mod` (#26)
 
 ### Added
 

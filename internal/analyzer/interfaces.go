@@ -239,7 +239,7 @@ func LoadInterface(ip *InterfaceParams) (*InterfaceInfo, error) {
 	}
 	pkg := pkgs[0]
 	if len(pkg.Errors) > 0 {
-		return nil, fmt.Errorf("package errors: %v", pkg.Errors[0])
+		return nil, tooNewVersionHint(fmt.Errorf("package errors: %v", pkg.Errors[0]))
 	}
 
 	// Find the interface by name in the type scope.
