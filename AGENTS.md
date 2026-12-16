@@ -4,36 +4,44 @@ Go CLI tool that generates unit test scaffolding in "padiazg style".
 
 ## Project state
 
-Not yet initialized. Only `go-testgen-plan.md` exists (the spec).
+Initialized and released (see `CHANGELOG.md`; releases are cut with `git tag v*.*.*` + push, which triggers `.github/workflows/release.yml` via goreleaser). Requires Go 1.27+ (`go.mod`); release binaries are built with the same Go version pinned in the release workflow.
 
-## Quick start (when project is created)
+## Quick start
 
 ```bash
-# Initialize
-go mod init github.com/padiazg/go-testgen
+# Build (stamps version via ldflags)
+make build
 
-# Dependencies
-go get github.com/spf13/cobra@latest
-go get golang.org/x/tools/go/packages@latest
-go get github.com/stretchr/testify@latest
+# Test / lint / all pre-push checks
+make test        # go test -race ./...
+make lint        # golangci-lint run ./...
+make preflight   # lint + test + fieldalignment (runs automatically in .git/hooks/pre-push)
 
-# Build & test
-go build -o bin/go-testgen ./cmd/go-testgen
-go test ./... -v -count=1
-
-# Lint
-golangci-lint run ./...
+# Install locally
+make install
 ```
+
+Note: prebuilt dev tools (golangci-lint, fieldalignment) must be built with a Go version >= the one whose export data they decode, or they fail with `export data version N is greater than maximum supported version M` — reinstall them with `go install ...@latest` after a Go upgrade.
 
 ## Architecture
 
 ```
 go-testgen/
-├── cmd/go-testgen/main.go     # Cobra CLI entrypoint
+├── main.go                  # package main entrypoint
+├── cmd/                     # Cobra commands (package cmd): gen, gen-cases, inspect, report, version
 ├── internal/
-│   ├── analyzer/           # Static analysis via go/packages
-│   ├── generator/          # Template engine (text/template)
-│   └── config/             # YAML config loader
+│   ├── analyzer/            # go/packages-based analysis: FuncInfo, scanner, interface resolution
+│   ├── astreader/           # AST helpers
+│   ├── config/              # YAML/JSON config loader (.go-testgen.yaml)
+│   ├── generator/           # generators (simple/table/mock), style selection, suggestions
+│   ├── spec/                # .testspec.yaml parsing for gen-cases
+│   └── testdata/
+├── pkg/
+│   ├── utils/               # parsing helpers
+│   └── version/             # ldflags-stamped version info
+├── doc/                     # mkdocs site (published to GitHub Pages)
+├── skills/                  # AI agent skills (WIP)
+├── .goreleaser.yml
 ├── Makefile
 └── go.mod
 ```
@@ -42,17 +50,25 @@ go-testgen/
 
 ```bash
 # Generate test scaffolding
-go-testgen gen <pkg/path> <FuncName>
-go-testgen gen <pkg/path> <ReceiverType.MethodName>
+go-testgen gen <./pkg/path> <FuncName>
+go-testgen gen <./pkg/path> <ReceiverType.MethodName>
+
+# Materialize test cases from a .testspec.yaml
+go-testgen gen-cases <spec-file>
 
 # Debug: inspect parsed FuncInfo
-go-testgen inspect <pkg/path> <FuncSpec>
+go-testgen inspect <./pkg/path> <FuncSpec>
 
-# Flags
---output <file>   # output file (default: stdout)
---dry-run         # print without writing
---verbose         # show parsed FuncInfo
---style <path>   # config file (default: .go-testgen.yaml)
+# Package test coverage overview
+go-testgen report <./pkg/path>
+
+# gen flags
+-o, --output <file>   # output file (default: auto-detect; '-' for stdout)
+-v, --verbose         # show parsed FuncInfo
+--config <path>       # config file path
+--style <style>       # check | table | simple (default: from config or check)
+--mock-from <spec>    # generate mocks from an interface spec
+--pkg <name>          # package name for generated mock files (standalone mode)
 ```
 
 ## Style conventions (must match)
@@ -65,18 +81,19 @@ go-testgen inspect <pkg/path> <FuncSpec>
 
 ## Config
 
-`.go-testgen.yaml` search order: flag → cwd → `$HOME/.go-testgen.yaml` → defaults.
+`.go-testgen.yaml` search order: flag → cwd (`.go-testgen.yaml`, `.go-testgen.yml`, `.go-testgen.json`) → `$HOME` → defaults.
 
 ## Reference repos
 
 - `github.com/padiazg/notifier` — `engine/engine_test.go`, `connector/webhook/webhook_test.go`
 - `github.com/padiazg/ollama-tools` — `models/ollama/model_test.go`
 
-## Known limitations (v1)
+## Known limitations
 
+- A binary built with Go X cannot type-check projects whose `go.mod` declares a newer Go version (go/types hard-fails: `package requires newer Go version`). The CLI prints a rebuild hint when this happens (issue #26).
 - No generics support (show warning)
 - No gRPC/proto reflection
-- Uses `go/format.Source`, falls back if `goimports` unavailable
+- Formatting uses `go/format.Source` only (no goimports integration)
 
 ## Future enhancements (v2)
 
@@ -119,7 +136,7 @@ Optional. TypeScript extension that calls `go-testgen` CLI as child process.
 
 **Prerequisite:** `go-testgen` must be installed:
 ```bash
-go install github.com/padiazg/go-testgen/cmd/go-testgen@latest
+go install github.com/padiazg/go-testgen@latest
 # or locally
 cd go-testgen && make install
 ```

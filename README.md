@@ -22,10 +22,12 @@ The binary is placed in `$GOPATH/bin` (or `$GOBIN` if set). Make sure that direc
 
 > **Note:** `go install` rebuilds the binary from source. The version will show as `v0.0.0 unknown unknown` because ldflags are not applied during `go install`. Use the curl installer above for release binaries with proper version info.
 
+> **Go version requirement:** go-testgen requires Go 1.27 or newer to build, and release binaries are built with the Go version pinned in `.github/workflows/release.yml` (currently 1.27). A go-testgen binary can only analyze projects whose `go.mod` declares a Go version at or below the one it was built with — go/types hard-fails otherwise. If you see `package requires newer Go version go1.X (application built with go1.Y)`, rebuild go-testgen with Go ≥ X: `go install github.com/padiazg/go-testgen@latest`.
+
 Development fallback:
 
 ```bash
-go install github.com/padiazg/go-testgen/cmd/go-testgen@latest
+go install github.com/padiazg/go-testgen@latest
 ```
 
 Build from source:

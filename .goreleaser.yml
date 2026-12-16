@@ -95,15 +95,6 @@ release:
   footer: |
     **Full Changelog**: https://github.com/padiazg/go-testgen/compare/{{ .PreviousTag }}...{{ .Tag }}
 
-    ---
-
-    ## Project Types
-
-    - **http-server** - HTTP API with framework support (Echo, Gin, Chi, Fiber, stdlib)
-    - **service** - Long-running daemon/service (no web framework for main logic)
-
-    All types support optional observability (health checks + Prometheus metrics).
-
 # Homebrew configuration (GoReleaser v2 format)
 # To publish to Homebrew, create a tap repository at github.com/padiazg/homebrew-tap
 homebrew_casks:
