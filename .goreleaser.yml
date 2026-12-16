@@ -68,7 +68,7 @@ release:
   header: |
     ## go-testgen {{ .Tag }} Release
 
-    go-testgennal Architecture scaffolding tool for Go projects.
+    go-testgen — unit test scaffolding tool for Go projects.
 
     ### Installation
 
@@ -117,7 +117,7 @@ homebrew_casks:
       token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
       
     homepage: https://github.com/padiazg/go-testgen
-    description: go-testgennal Architecture scaffolding tool for Go
+    description: Unit test scaffolding tool for Go
     license: MIT
     skip_upload: auto
     commit_author:

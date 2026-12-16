@@ -5,6 +5,18 @@ All notable changes to go-testgen will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v0.2.3 - [unreleased]
+
+### Changed
+
+- `go.mod` now requires Go 1.27, matching the Go version used to build release binaries
+- Bumped `golang.org/x/tools` v0.44.0 → v0.54.0
+- CI test workflow (`.github/workflows/crap.yml`) now runs on Go 1.27
+
+### Fixed
+
+- Analyzer type-checking no longer fails with `internal error: package "fmt" without types` on Go 1.27 (x/tools bump)
+
 ## v0.2.2 - 2026-12-16
 
 ### Fixed

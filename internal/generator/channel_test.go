@@ -8,10 +8,10 @@ import (
 
 func TestQualifiedTypeName_ChannelPrefixes(t *testing.T) {
 	tests := []struct {
-		name       string
-		typeName   string
-		pkg        string
-		want       string
+		name     string
+		typeName string
+		pkg      string
+		want     string
 	}{
 		{"recv-only of pointer", "<-chan *Foo", "pkg", "<-chan *pkg.Foo"},
 		{"send-only of named", "chan<- Foo", "pkg", "chan<- pkg.Foo"},

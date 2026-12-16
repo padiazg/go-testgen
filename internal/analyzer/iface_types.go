@@ -2,10 +2,10 @@ package analyzer
 
 // InterfaceInfo describes a resolved Go interface and all its methods.
 type InterfaceInfo struct {
-	Name       string          // e.g., "UserRepository"
-	Package    string          // declared package name, e.g., "users"
-	Qualifier  string          // alias used in consuming package, e.g., "userDomain"
-	ImportPath string          // full import path, e.g., "github.com/.../domain/users"
+	Name       string // e.g., "UserRepository"
+	Package    string // declared package name, e.g., "users"
+	Qualifier  string // alias used in consuming package, e.g., "userDomain"
+	ImportPath string // full import path, e.g., "github.com/.../domain/users"
 	Methods    []IfaceMethod
 }
 
